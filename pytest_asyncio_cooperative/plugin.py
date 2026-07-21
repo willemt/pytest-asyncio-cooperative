@@ -200,11 +200,11 @@ async def run_tests(tasks, max_tasks: int, session, item_by_coro):
                 item.enqueue_time = time.time()
             earliest_enqueue_time = min(item.enqueue_time, earliest_enqueue_time)
 
-        time_to_wait = (time.time() - earliest_enqueue_time) - task_timeout
+        time_to_wait = task_timeout - (time.time() - earliest_enqueue_time)
         done, pending = await asyncio.wait(
             tasks,
             return_when=asyncio.FIRST_COMPLETED,
-            timeout=min(30, int(time_to_wait)),
+            timeout=min(30, max(1, int(time_to_wait))),
         )
 
         # Cancel tasks that have taken too long
