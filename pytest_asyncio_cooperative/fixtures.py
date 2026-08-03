@@ -37,12 +37,7 @@ def _get_fixture(item, arg_name, fixture=None):
     if arg_name == "self":
         raise Ignore
 
-    _fixtureinfo = item._fixtureinfo
-    fixtures = sorted(
-        _fixtureinfo.name2fixturedefs[arg_name], key=lambda x: x.has_location
-    )
-
-    return fixtures[-1]
+    return item._fixtureinfo.name2fixturedefs[arg_name][-1]
 
 
 async def fill_fixtures(item: Item):
