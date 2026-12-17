@@ -118,7 +118,12 @@ class CachedFunctionBase(object):
         # Trying to fool pytest's use of inspect.isgeneratorfunction
         self.__defaults__ = getattr(wrapped_func, "__defaults__", None)
         self.__kwdefaults__ = getattr(wrapped_func, "__kwdefaults__", None)
-        self.__annotations__ = getattr(wrapped_func, "__annotations__", {})
+
+    @property
+    def __annotations__(self):
+        # Lazy: since Python 3.14 (PEP 649) reading __annotations__ evaluates them, which
+        # fails for names imported only under `if TYPE_CHECKING:`
+        return getattr(self.wrapped_func, "__annotations__", {})
 
     @property
     def __code__(self):
