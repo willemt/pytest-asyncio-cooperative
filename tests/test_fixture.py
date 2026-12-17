@@ -691,3 +691,36 @@ def test_fixture_nested_exception(testdir):
 
     result = testdir.runpytest()
     result.assert_outcomes(errors=0, failed=1)
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 14),
+    reason="annotations are evaluated lazily only since Python 3.14 (PEP 649)",
+)
+def test_fixture_annotations_are_not_evaluated(testdir):
+    testdir.makepyfile(
+        """
+        from typing import TYPE_CHECKING
+        import pytest
+
+        if TYPE_CHECKING:
+            from collections.abc import AsyncIterator
+
+        @pytest.fixture
+        async def function_fixture() -> Undefined:
+            return 1
+
+        @pytest.fixture
+        async def generator_fixture() -> AsyncIterator[int]:
+            yield 2
+
+        @pytest.mark.asyncio_cooperative
+        async def test_a(function_fixture, generator_fixture):
+            assert function_fixture == 1
+            assert generator_fixture == 2
+    """
+    )
+
+    result = testdir.runpytest()
+
+    result.assert_outcomes(passed=1)
